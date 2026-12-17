@@ -8,8 +8,8 @@
 - 左侧侧栏底部出现 **Chat DeepSeek** 按钮；
 - 点击后在 **右侧栏标签页** 里打开 `chat.deepseek.com`（原生浏览器访客，不是 iframe）；
 - 会话列被压缩，不是被页面遮住；
-- 登录 **跨重启保持**（通过持久分区补丁）；
-- 每次 DSH 升级后，点击一次盾牌图标即可自动重补（或手动跑脚本）。
+- 登录 **跨重启保持**（DSH 0.3+ 原生持久分区；0.2.x 使用补丁）；
+- 旧版 DSH 每次升级后点击一次盾牌图标重补；DSH 0.3+ 无需补丁。
 
 ## 快速上手
 
@@ -17,10 +17,10 @@
 
 ```bash
 # 在 DeepSeek Harness 里安装（推荐）
-dsh install-bundle /path/to/dsh-webchat-right
+dsh install-bundle /path/to/dsh-webchat-right-publish
 
 # 或者手动安装
-cp -r dsh-webchat-right ~/.dsh/profiles/desktop/node_modules/@local/
+cp -r dsh-webchat-right-publish ~/.dsh/profiles/desktop/node_modules/dsh-webchat-right
 ```
 
 ### 2. 重启 DSH
@@ -33,13 +33,17 @@ cp -r dsh-webchat-right ~/.dsh/profiles/desktop/node_modules/@local/
 
 - 首次操作：登录 DeepSeek；
 - 点击左侧下方盾牌图标（状态应为 🟢 绿色）；
-- 如是红色：确认后执行自动提权流程；如遇手动提权问题，以管理员身份运行：
+- 如是红色（0.2.x 未打补丁）：确认后执行自动提权流程；如遇手动提权问题，以管理员身份运行：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "E:\DeepSeek_Web\dsh-webchat-right-publish\scripts\apply-persist.ps1"
+powershell -ExecutionPolicy Bypass -File ".\scripts\apply-persist.ps1"
 ```
 
-### 6. 以后每次 DSH 升级后，重复第 4 步。
+### 5. 重置网页登录（登录失效 / 429 限流时）
+
+打开 **Settings** → **网页版登录补丁** → 点击 **重置网页登录** 并确认，插件会清空插件内的 Cookie、本地存储和缓存并重新加载登录页。只在插件内生效，不影响 DSH 和其他浏览器。
+
+### 6. 旧版 DSH 升级后，重复第 4 步的盾牌操作。
 
 ## 文件结构
 
@@ -71,5 +75,5 @@ Apache-2.0 · 基于 `@jaychang1989/dsh-webchat` 0.7.8（fork）
 ## 支持
 
 - 原作者：`@jaychang1989`（[GitHub](https://github.com/jaychang1989/dsh-webchat)）
-- DeepSeek Harness 桌面端：`0.2.1-rc.5`
+- DeepSeek Harness 桌面端：`0.2.1-rc.5` / `0.3.0-rc.2`（已测试）
 - 适配：DSH web / desktop

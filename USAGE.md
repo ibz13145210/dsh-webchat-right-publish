@@ -6,24 +6,24 @@
 
 ### 前提
 
-- DeepSeek Harness 0.2.x 桌面端（Electron）
-- 已安装 `@jaychang1989/dsh-webchat`（宿主半边依赖，用于登录快照与外链路由）
+- DeepSeek Harness 桌面端（Electron；已验证 0.2.1-rc.5 与 0.3.0-rc.2）
+- 无需额外安装 `@jaychang1989/dsh-webchat`（宿主半边已内置）
 
 ### 安装步骤
 
 1. **复制插件目录**
 
-   把本仓库 `dsh-webchat-right/` 整个目录复制到你的 DSH profile 的 `node_modules/` 下：
+   把本目录（仓库中的 `dsh-webchat-right-publish/`）复制到你的 DSH profile 的 `node_modules/dsh-webchat-right/`（目录名需与包名 `dsh-webchat-right` 一致）：
 
    ```powershell
    # 示例（Windows）：
-   Copy-Item -Path ".\dsh-webchat-right" -Destination "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\@local\" -Recurse -Force
+   Copy-Item -Path ".\dsh-webchat-right-publish" -Destination "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\dsh-webchat-right" -Recurse -Force
    ```
 
    Linux/macOS 下：
 
    ```bash
-   cp -r dsh-webchat-right ~/.dsh/profiles/desktop/node_modules/@local/
+   cp -r dsh-webchat-right-publish ~/.dsh/profiles/desktop/node_modules/dsh-webchat-right
    ```
 
 2. **添加 Cordis 补丁**
@@ -33,7 +33,7 @@
    ```yaml
    - insert:
        - id: webchat-right
-         name: '@local/dsh-webchat-right'
+         name: dsh-webchat-right
    ```
 
    示例路径：`$env:USERPROFILE\.dsh\profiles\desktop\cordis.patch.yml`
@@ -65,7 +65,20 @@
 
 如果右侧栏服务不可用（例如没有会话、或全局面板模式），点击入口会退回主栏整页视图。
 
+### 重置网页登录
+
+登录失效、页面提示 `429 Too Many Requests` 或长时间未登录时：
+
+1. 打开 **Settings** → **网页版登录补丁**；
+2. 点击 **重置网页登录** 并确认；
+3. 插件会清空插件分区 `persist:dsh-webchat-right` 的 Cookie、本地存储和缓存，并重新加载 `chat.deepseek.com`；
+4. 在右侧栏重新登录即可。
+
+该操作只影响插件内的网页登录，不影响 DSH 本身和其他浏览器。
+
 ## 三、持久分区补丁（让登录跨重启）
+
+> **DSH 0.3.0 及更新版本**：桌面端已内置持久分区（`persist:`），本补丁只用于 0.2.x 旧版本。在新版中侧栏盾牌显示绿色，无需执行补丁。
 
 ### 为什么需要补丁
 

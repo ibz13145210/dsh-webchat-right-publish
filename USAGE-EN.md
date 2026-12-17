@@ -6,24 +6,24 @@ This plugin connects the DeepSeek web chat into the DeepSeek Harness desktop rig
 
 ### Prerequisites
 
-- DeepSeek Harness 0.2.x desktop app (Electron)
-- `@jaychang1989/dsh-webchat` already installed (the host half depends on it for login snapshot and external-link routing)
+- DeepSeek Harness desktop app (Electron; tested with 0.2.1-rc.5 and 0.3.0-rc.2)
+- No need to install `@jaychang1989/dsh-webchat` (the host half is built in)
 
 ### Installation steps
 
 1. **Copy the plugin directory**
 
-   Copy the whole `dsh-webchat-right/` directory into your DSH profile's `node_modules/`:
+   Copy this directory (the repo's `dsh-webchat-right-publish/`) to your DSH profile's `node_modules/dsh-webchat-right/` (the directory name must match the package name `dsh-webchat-right`):
 
    ```powershell
    # Example (Windows):
-   Copy-Item -Path ".\dsh-webchat-right" -Destination "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\@local\" -Recurse -Force
+   Copy-Item -Path ".\dsh-webchat-right-publish" -Destination "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\dsh-webchat-right" -Recurse -Force
    ```
 
    Linux/macOS:
 
    ```bash
-   cp -r dsh-webchat-right ~/.dsh/profiles/desktop/node_modules/@local/
+   cp -r dsh-webchat-right-publish ~/.dsh/profiles/desktop/node_modules/dsh-webchat-right
    ```
 
 2. **Add Cordis patch**
@@ -33,7 +33,7 @@ This plugin connects the DeepSeek web chat into the DeepSeek Harness desktop rig
    ```yaml
    - insert:
        - id: webchat-right
-         name: '@local/dsh-webchat-right'
+         name: dsh-webchat-right
    ```
 
    Example path: `$env:USERPROFILE\.dsh\profiles\desktop\cordis.patch.yml`
@@ -65,7 +65,20 @@ Inside the panel, press **F5** or **Ctrl+R** (macOS: **⌘+R**) to refresh the o
 
 If the right sidebar service is unavailable (no session, global panel mode, etc.), clicking the entry falls back to a full-page view in the main column.
 
+### Resetting web login
+
+If the login is stale, the page shows `429 Too Many Requests`, or you have not signed in for a long time:
+
+1. Open **Settings** → **网页版登录补丁**;
+2. Click **重置网页登录** (Reset web login) and confirm;
+3. The plugin clears cookies, local storage and cache of partition `persist:dsh-webchat-right`, then reloads `chat.deepseek.com`;
+4. Sign in again in the right sidebar.
+
+This only affects the plugin's web login; DSH itself and your other browsers are untouched.
+
 ## 3. Persistent-partition patch (keep login across restarts)
+
+> **DSH 0.3.0 and newer**: the desktop app now ships native persistent partitions (`persist:`). The patch is only needed on 0.2.x; on newer versions the shield is green and no patch is required.
 
 ### Why the patch is needed
 

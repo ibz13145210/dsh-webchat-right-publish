@@ -11,7 +11,7 @@
 | 入口 | `sidebar.panellist` 图标 | `sidebar.footer.action` 底部行 |
 | 页面 | `main` 整页视图 | `sidebarRightTabs` 类型 + `sidebar.right.pane.tab` body |
 | 兜底 | 无 | 无右侧栏时退回 `main` 整页 |
-| 宿主半边 | 自带 | 原样复用（依赖 `@jaychang1989/dsh-webchat`） |
+| 宿主半边 | 自带 | 内置（不依赖上游包） |
 
 `keepMounted: true` 让标签页 body 在切标签、切会话、收起侧栏时都不销毁；
 访客是单例，每个 body 只在真正可见时把访客定位到自己身上，因此多个会话的
@@ -23,10 +23,24 @@ keepMounted body 不会互相抢位置。
   会话列被压缩而不是被遮住；
 - 再点一次：聚焦已有标签页（不会重复打开）；
 - 侧栏收起 / 切到别的标签：页面只是隐藏，不重载；
-- 登录沿用上游快照：`~/.dsh/dsh-webchat/session.json`，跨重启恢复；
-- 面板内 **F5 / Ctrl+R** 刷新官方页面。
+- 登录由 Electron 持久分区（`persist:dsh-webchat-right`）保存，跨重启保留；
+- 面板内 **F5 / Ctrl+R** 刷新官方页面；
+- 设置页提供「重置网页登录」按钮，可清除插件内的 Cookie、本地存储和缓存后重新登录。
+
+## 重置网页登录
+
+登录失效、页面提示 `429 Too Many Requests` 或长时间未登录时：
+
+1. 打开 **Settings** → **网页版登录补丁**；
+2. 点击 **重置网页登录** 并确认；
+3. 插件会清空分区 `persist:dsh-webchat-right` 的 Cookie、本地存储和缓存，并重新加载 `chat.deepseek.com`；
+4. 在右侧栏重新登录即可。
+
+该操作只影响插件内的网页登录，不影响 DSH 本身和其他浏览器。
 
 ## 持久分区补丁（让登录跨重启）
+
+> **DSH 0.3.0 及更新版本**：桌面端已内置持久分区（`persist:`），本补丁只用于 0.2.x 旧版本。在新版中侧栏盾牌会显示绿色，无需再执行补丁。
 
 DSH 桌面端给每个浏览器访客的分区是进程级、随机命名的，cookie 随进程消失。
 只有 Electron 主进程能读一个分区的 cookie（含 HttpOnly），所以这一半把 cookie
@@ -38,7 +52,7 @@ DSH 桌面端给每个浏览器访客的分区是进程级、随机命名的，c
 `persist:dsh-webchat-right`，cookie 与 localStorage 都会落盘，登录跨重启自然保留。
 
 补丁只做 **37 字节的等长替换**，写入前会备份 `app.asar.orig-bak`。
-每次 DSH 升级后需要再点一次。
+在 0.2.x 上每次 DSH 升级后需要再点一次。
 
 ### 状态指示
 
@@ -81,19 +95,18 @@ Apache-2.0，见 `NOTICE` 与上游仓库。
 dsh install-bundle /path/to/dsh-webchat-right
 ```
 
-或直接在 `package.json` 中添加依赖后重启 DSH。
+本包不需要安装 `@jaychang1989/dsh-webchat`。
 
 ### 手动安装
 
-1. 确保 `@jaychang1989/dsh-webchat` 已安装（宿主半边依赖它）；
-2. 复制本目录到 profile 的 `node_modules/@local/dsh-webchat-right`；
-3. 在 profile 的 `cordis.patch.yml` 中添加：
+1. 复制本目录到 profile 的 `node_modules/dsh-webchat-right`；
+2. 在 profile 的 `cordis.patch.yml` 中添加：
    ```yaml
    - insert:
        - id: webchat-right
-         name: '@local/dsh-webchat-right'
+         name: dsh-webchat-right
    ```
-4. 重启 DSH。
+3. 重启 DSH。
 
 ## 文件结构
 
@@ -102,13 +115,19 @@ dsh-webchat-right/
 ├── package.json          # 包元信息
 ├── cordis.patch.yml      # Cordis 补丁：注册插件
 ├── lib/
-│   ├── index.js          # 宿主半边：路由、登录快照、补丁执行
+│   ├── index.js          # 宿主半边：路由、登录重置、补丁执行
 │   └── client.js         # 客户端半边：UI、右侧栏、访客生命周期
 ├── locale/
 │   ├── zh.json           # 中文元信息
 │   └── en.json           # 英文元信息
 ├── icon.svg              # 图标
+├── LICENSE               # Apache-2.0
 ├── NOTICE                # 许可声明
 ├── README.md             # 本文件
-└── USAGE.md              # 使用说明
+├── QUICKSTART.md         # 快速入门
+├── USAGE.md              # 使用说明（中文）
+├── USAGE-EN.md           # 使用说明（英文）
+└── scripts/
+    ├── apply-persist.ps1     # 一键应用持久分区补丁
+    └── persist-partition.ps1 # 探测 / 补丁 / 还原工具
 ```

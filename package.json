@@ -1,8 +1,8 @@
 {
   "name": "dsh-webchat-right",
-  "version": "0.7.8-local.13",
+  "version": "0.7.8-local.14",
   "private": true,
-  "description": "把 chat.deepseek.com 放进右侧栏并保留登录：侧栏底部入口 + 右侧栏标签页，复用上游 dsh-webchat 的宿主半边与登录快照。",
+  "description": "把 chat.deepseek.com 放进右侧栏并保留登录：侧栏底部入口 + 右侧栏标签页，内置宿主半边与登录快照。",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
